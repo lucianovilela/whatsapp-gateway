@@ -1,0 +1,6 @@
+name: WHATSAPP
+variables:
+  - name: adminSecret
+    value: ""
+  - name: gatewayToken
+    value: ""
