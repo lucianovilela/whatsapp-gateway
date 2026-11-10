@@ -1,0 +1,53 @@
+name: "[HOM] - Build and Deploy"
+
+on:
+  # push:
+  #   branches: [ main ]
+  #   paths: [backend/**]
+  workflow_dispatch:
+
+env:
+  ENVIRONMENT: "hom" # Ambiente usado na tag da imagem e no caminho dos manifestos
+  # IMAGE_NAME: "ghcr.io/mp-trabalho/apptemplate-backend" # Nome da imagem
+  # DEPLOYMENT_FILE: "app-template/hom/app-backend-deployment.yaml" # Manifesto a ser atualizado
+  PROJECT_PATH: "." # Caminho da aplicação
+  PACKAGE_NAME: "whatsapp-gateway" #nome do pacote que vai aparecer no Packages
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write # Permissão de escrita no GitHub Packages
+      contents: read # Permissão de leitura do repositório
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+    - name: Log in to GitHub Container Registry
+      uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Build and push Docker image
+      uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5.4.0
+      with:
+        context: ./${{env.PROJECT_PATH}}
+        file: ./${{env.PROJECT_PATH}}/Dockerfile
+        push: true
+        tags: ${{env.IMAGE_NAME}}:${{env.ENVIRONMENT}}-${{ github.sha }}
+        
+  # dispatch:
+  #   name: Dispara atualização da imagem no manifesto do Kubernetes
+  #   needs: build-and-push
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Trigger update
+  #       uses: peter-evans/repository-dispatch@ff45666b9427631e3450c54a1bcbee4d9ff4d7c0 # v3.0.0
+  #       with:
+  #         token: ${{ secrets.REPO_IMAGE_TAG_UPDATE }} # PAT Token utilizado para despachar para o repositório remoto
+  #         repository: mp-trabalho/app-manifestos
+  #         event-type: atualiza-imagem
+  #         #  Payload contém o caminho do manifesto para atualizar, o ref, o sha do commit do GitHub e a nova versão/tag da imagem
+  #         client-payload: '{"file":"${{env.DEPLOYMENT_FILE}}","ref":"${{github.ref}}","sha":"${{github.sha}}", "new_version":"${{env.IMAGE_NAME}}:${{env.ENVIRONMENT}}-${{github.sha}}"}'
