@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
 
 env:
-  ENVIRONMENT: "hom" # Ambiente usado na tag da imagem e no caminho dos manifestos
+  ENVIRONMENT: "stg" # Ambiente usado na tag da imagem e no caminho dos manifestos
   IMAGE_NAME: "ghcr.io/mp-trabalho/whatsapp-gateway" # Nome da imagem
-  # DEPLOYMENT_FILE: "app-template/hom/app-backend-deployment.yaml" # Manifesto a ser atualizado
+  DEPLOYMENT_FILE: "whatsapp-gateway/stg/deployment.yaml" # Manifesto a ser atualizado
   PROJECT_PATH: "." # Caminho da aplicação
   PACKAGE_NAME: "whatsapp-gateway" #nome do pacote que vai aparecer no Packages
 
