@@ -38,16 +38,16 @@ jobs:
         push: true
         tags: ${{env.IMAGE_NAME}}:${{env.ENVIRONMENT}}-${{ github.sha }}
         
-  # dispatch:
-  #   name: Dispara atualização da imagem no manifesto do Kubernetes
-  #   needs: build-and-push
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Trigger update
-  #       uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 #v4.0.1
-  #       with:
-  #         token: ${{ secrets.REPO_IMAGE_TAG_UPDATE }} # PAT Token utilizado para despachar para o repositório remoto
-  #         repository: mp-trabalho/app-manifestos
-  #         event-type: atualiza-imagem
-  #         #  Payload contém o caminho do manifesto para atualizar, o ref, o sha do commit do GitHub e a nova versão/tag da imagem
-  #         client-payload: '{"file":"${{env.DEPLOYMENT_FILE}}","ref":"${{github.ref}}","sha":"${{github.sha}}", "new_version":"${{env.IMAGE_NAME}}:${{env.ENVIRONMENT}}-${{github.sha}}"}'
+  dispatch:
+    name: Dispara atualização da imagem no manifesto do Kubernetes
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger update
+        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 #v4.0.1
+        with:
+          token: ${{ secrets.REPO_IMAGE_TAG_UPDATE }} # PAT Token utilizado para despachar para o repositório remoto
+          repository: mp-trabalho/app-manifestos
+          event-type: atualiza-imagem
+          #  Payload contém o caminho do manifesto para atualizar, o ref, o sha do commit do GitHub e a nova versão/tag da imagem
+          client-payload: '{"file":"${{env.DEPLOYMENT_FILE}}","ref":"${{github.ref}}","sha":"${{github.sha}}", "new_version":"${{env.IMAGE_NAME}}:${{env.ENVIRONMENT}}-${{github.sha}}"}'
