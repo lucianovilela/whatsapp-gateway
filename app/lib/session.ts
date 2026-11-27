@@ -20,7 +20,7 @@ export async function createSession(userId: number, tokenVersion: number) {
   cookieStore.set(sessionCookieName, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: "strict",
     path: "/",
     expires: expiresAt,
   });
@@ -75,5 +75,23 @@ export async function isRequestAuthorized(
     return claims?.kind === "gateway" || (await loadUser(claims)) !== null;
   }
 
-  return allowSession && (await getSessionUser()) !== null;
+  if (!allowSession) {
+    return false;
+  }
+
+  // Requisições mutáveis por cookie devem vir da mesma origem.
+  if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+    const origin = request.headers.get("origin");
+    const host = request.headers.get("host");
+
+    try {
+      if (!origin || !host || new URL(origin).host !== host) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+  }
+
+  return (await getSessionUser()) !== null;
 }

@@ -24,7 +24,7 @@ const handle = <T>(operation: (args: T) => Promise<unknown>) => async (args: T) 
     return jsonResult({
       error: {
         code: error instanceof BusinessError ? error.code : "INTERNAL_ERROR",
-        message: error instanceof Error ? error.message : "Erro interno.",
+        message: error instanceof BusinessError ? error.message : "Erro interno.",
       },
     }, true);
   }

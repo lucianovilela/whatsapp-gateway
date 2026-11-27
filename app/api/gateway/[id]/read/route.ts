@@ -22,7 +22,11 @@ export async function GET(request: Request, { params }: RouteContext) {
       { status: 404 },
     );
 
-  return Response.json(JSON.parse(gatewayRequest.texto));
+  try {
+    return Response.json(JSON.parse(gatewayRequest.texto));
+  } catch {
+    return Response.json({ error: "Payload inválido." }, { status: 422 });
+  }
 }
 
 export async function PATCH(request: Request, { params }: RouteContext) {
