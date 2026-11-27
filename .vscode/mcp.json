@@ -1,0 +1,26 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "mcp-api-key",
+      "description": "uma-chave-secreta-forte",
+      "password": true
+    }
+  ],
+  "servers": {
+    "whatsapp-gateway": {
+      "type": "http",
+      "url": "http://localhost:3000/api/mcp",
+      "headers": {
+        "Authorization": "Bearer uma-chave-secreta-forte"
+      }
+    },
+    "whatsapp-gateway_vercel": {
+      "type": "http",
+      "url": "https://whatsapp-gateway-ten-beta.vercel.app/api/mcp",
+      "headers": {
+        "Authorization": "Bearer 43564565554"
+      }
+    }
+  }
+}
