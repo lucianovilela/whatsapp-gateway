@@ -49,3 +49,4 @@ dist/
 *.db-journal
 .env.example
 /generated/
+data/
